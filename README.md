@@ -9,7 +9,7 @@
   <a href="https://tamasrazim.github.io/projects/">Projects</a> ·
   <a href="https://tamasrazim.github.io/elsewere/">Elsewhere</a> ·
   <a href="https://tamasrazim.github.io/licences/">Licences</a> ·
-  <a href="mailto:tamasrazim.public@gmail.com">Email</a>
+  <a href="mailto:admin@tamasrazim.anonaddy.com">Email</a>
 </div>
 
 I use **Tamasrazim** online. I build software and creative tools across native Windows applications, games, browser-based workspaces, and procedural motion or vector experiments.
