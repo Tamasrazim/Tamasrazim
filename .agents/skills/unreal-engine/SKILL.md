@@ -124,61 +124,129 @@ Build a Development package first and launch it outside the editor. Verify targe
 
 For each substantial task, report what was inspected, changed, built, tested, and not verified. Keep changes focused; avoid unrelated formatting churn, broad plugin additions, mass renames, and speculative architecture.
 
-## 7. UE 5.9 baseline
+## 7. Current release status and UE6 direction
 
-The engine being installed is Unreal Engine **5.9**. Epic announced availability on **December 10, 2026**. Re-check the version-matched official docs whenever relying on a new or version-specific API.
+As checked against Epic's official news and documentation on **December 11, 2026**, **Unreal Engine 5.9.0 is the latest released Unreal Engine version confirmed by Epic**. Epic announced it as available on **December 10, 2026** through the Epic Games Launcher, GitHub, and its Linux download page. Do not call a later version current without checking Epic's release feed again.
 
-- [UE 5.9 Release Notes](https://dev.epicgames.com/documentation/unreal-engine/unreal-engine-5-9-release-notes)
-- [UE 5.9 is now available](https://www.unrealengine.com/news/unreal-engine-5-9-is-now-available)
+UE6 is in development, not a released replacement. Epic's June 22, 2026 roadmap targets UE6 Early Access for the end of 2027. Epic revised its transition plan on **November 20, 2026**: UE6, including Early Access, will not include Blueprints or the Actor Gameplay Framework; gameplay is planned around Verse and Scene Graph. This supersedes the June statement that Blueprints and Actors would coexist in early UE6. Continue building UE5.9 games with the existing Blueprint/C++ workflows; do not prematurely rewrite a UE5 project for an unreleased engine. Keep gameplay rules modular and document dependencies to make a future migration easier.
 
-Important cautions from the 5.9 release information:
+Official sources:
+- [UE 5.9 is now available — December 10, 2026](https://www.unrealengine.com/news/unreal-engine-5-9-is-now-available)
+- [The road to Unreal Engine 6 — June 22, 2026](https://www.unrealengine.com/news/the-road-to-ue-6)
+- [An update on Blueprints and the path to UE6 — November 20, 2026](https://www.unrealengine.com/news/an-update-on-blueprints-and-the-path-to-ue6)
 
-- The WebAssembly/WebGPU browser target is experimental, requires an Unreal source build and a C++ project, uses the mobile renderer, and currently offers its best experience in Chrome. Do not promise browser deployment for arbitrary projects.
-- Gaussian Splat support is experimental.
-- The Unreal Animation Framework and Mass Animation/Movement include experimental components. Verify status and migration implications before adopting them.
-- 5.9 expands editor Python APIs and Unreal MCP/agent workflows. Keep automation scoped, inspect generated changes, and never permit broad destructive asset edits without explicit approval.
-- Epic's current 5.9 hardware/software page says to use Visual Studio 2026 for general development; Visual Studio 2022 is retained for Nintendo development and AGDE below v26.1.102. Re-check this page before configuring a source build because toolchain guidance can change.
+## 8. UE 5.9 capabilities and version-specific workflow
 
-Experimental does not mean production-ready or universally supported. Re-check release and upgrade notes when the engine version changes.
+### Editor automation and agents
 
-## Definition of done
+- **Expanded Python Editor APIs:** UE 5.9 exposes more editor tasks to Python across audio, MetaSounds, modeling, physics, Niagara, materials, PCG, networking, UI, Sequencer, and animation. Enable the Python Editor Script Plugin separately in each project and restart the editor. Python runs in the editor, not in PIE, Standalone Game, or a cooked runtime; do not use it as gameplay scripting.
+- **Unreal MCP (Experimental):** the editor can expose tools for scene inspection, level building, rendering, profiling, debugging, and tests. The release adds performance and Unreal Insights toolsets, as well as additional production toolsets for source control, World Partition/Data Layers, Game Features, input, navigation, MetaSounds, texture graphs, and media. Tool availability depends on enabled plugins, editor configuration, and client support.
+- **Unreal Assistant / external agents (Experimental):** UE 5.9 supports external agents through Agent Client Protocol. This mode is off by default, and Epic notes that capabilities differ by client/harness. Do not assume screenshot replay or every tool call works in every agent.
+- **MCP protocol change:** when an MCP client accepts text/event-stream and sends a progress token on tools/call, the UE 5.9 MCP server responds with Server-Sent Events rather than one JSON body. Clients that do not accept text/event-stream are unaffected. Account for this in custom MCP clients.
+- **Safety for automation:** keep agent actions inside the requested project and assets, inspect generated changes, preserve backups, and require explicit approval before destructive bulk edits or source-control mutations. Test automation on a duplicate map/project before production content.
 
-A feature is complete only when its acceptance checks cover intended gameplay behaviour, edge cases, input/feedback, persistence where relevant, target-hardware performance, build/packaging impact, and a reproducible test path. Mark anything not actually tested as unverified.
-## 8. UE 5.9 online research update — 2026-12-11
+Official references:
+- [Scripting the Unreal Editor Using Python](https://dev.epicgames.com/documentation/en-us/unreal-engine/scripting-the-unreal-editor-using-python)
+- [UE 5.9 Release Notes — MCP and editor automation](https://dev.epicgames.com/documentation/unreal-engine/unreal-engine-5-9-release-notes)
 
-This section was checked against Epic's official 5.9 announcement, release notes, and hardware/software requirements on December 11, 2026. Epic announced UE 5.9 as available on December 10, 2026; this is the latest released UE version confirmed in that official release check. Re-check Epic before calling any version the latest in future work.
+### Canvas, animation, and imported scene data
 
-### Confirmed 5.9 capabilities and how to use them
+- **Unreal Canvas (Experimental):** an AI-assisted workspace for generating and iterating images, videos, meshes, splats, and other content. Bring your own model/provider keys; provider access and generation costs are not supplied by Epic. Treat output as draft content and inspect topology, UVs, scale, materials, rigging, collision, provenance, licensing, and performance before production use.
+- **Important Intel Arc caveat for Canvas:** Epic's current Canvas setup page still labels its engine requirement as UE 5.9 Preview and lists an NVIDIA GPU with at least 8 GB VRAM. That requirement page appears not fully updated for the final 5.9 release, but it does not document Intel Arc support. The B580 has 12 GB VRAM, yet the vendor requirement is not met on paper. Do not promise or depend on Canvas on this PC until Epic updates the requirement or the installed Canvas health check confirms it works.
+- **GaiA Guided Animation (Experimental):** AI-assisted animation generation in Sequencer; NVIDIA Kimodo is the first pose generator listed by Epic. Treat it as optional tooling, not a required character-animation pipeline.
+- **Unreal Animation Framework (Experimental):** a new node-based runtime with rebuilt Motion Matching, Choosers, State Tree, Montages, and Layer Stacks. Keep it in a contained test project until platform support, migration, and production readiness are clear.
+- **Gaussian Splats (Experimental):** UE 5.9 imports PLY/SPZ captures and supports Niagara manipulation. They are suitable for visual scene reconstruction experiments; do not use splats as the only representation for collision, navigation, or essential gameplay interactions.
+- **Skeletal mesh topology:** the Retain Polygons import option preserves quad/polygon authoring for selection and editing in the Skeletal Mesh Editor. Validate deformation, skinning, and FBX round-trips on a small asset first.
 
-- **Unreal MCP (Experimental):** 5.9 can keep agent sessions connected across editor restarts and exposes viewport screenshots plus tools for rendering scenes, profiling, debugging/testing gameplay, and building levels. Use it only when the project has it enabled and the tool is actually available. Scope every operation to the requested project/level/assets; review diffs and generated content. Never perform bulk deletion, mass asset rewrites, or source-control actions without explicit approval.
-- **Unreal Assistant and expanded Python APIs:** Epic describes integration with Claude Code, Codex, Cursor, and OpenCode, plus editor APIs covering audio, MetaSounds, modeling, physics, Niagara, materials, PCG, networking, UI, Sequencer, and animation. Prefer small repeatable scripts with logged inputs/results, validation, and a reversible change set.
-- **Unreal Canvas (Experimental):** can generate concept art, images, 3D meshes, and video from text, references, or scene context. Treat generated content as provisional source material: inspect topology, UVs, scale, materials, rigging, licence/usage terms, and performance before it enters a production asset pipeline.
-- **Browser target (Experimental):** WebAssembly/WebGPU uses the mobile renderer and currently requires a source build plus a C++ project; Epic says Chrome offers the best experience. It is not a one-click export path for a normal Blueprint-only desktop project.
-- **Gaussian Splats (Experimental):** import PLY or SPZ captures into a scene, with Niagara integration. Evaluate them for background/scene capture use, but do not make core collision, gameplay navigation, or essential interactable geometry depend on splats.
-- **Nanite culling:** 5.9 separates simple and complex instance culling work and adapts traversal. Epic says this can improve dense scenes without content changes, but measure the actual project; animated, skeletal, spline, and World Position Offset content can enter the more complex path.
-- **Dynamic Wind (Experimental):** can drive foliage response to wind drag and local forces such as push volumes or explosions. Epic's Nanite Foliage documentation describes setup through skeletal foliage and a Dynamic Wind Skeletal Data asset. Prototype on a small set of representative plants before converting an entire vegetation library.
-- **Animation Framework and guided animation features:** some 5.9 animation systems are experimental. Keep them isolated in test content until plugin status, supported platforms, animation compatibility, and migration costs are understood.
-- **Lore source-control plugin (Experimental):** do not replace Git/GitHub workflows with Lore by default. Evaluate it separately and retain ordinary repository backups.
+### Rendering and worldbuilding
 
-### Hardware reality check for this workstation
+- **Nanite culling:** UE 5.9 adds separate simple/complex instance culling paths and improved traversal. Epic says existing content can benefit without conversion, but actual gains depend on the scene. Profile the shipped scene; do not infer a project-wide FPS gain from release notes.
+- **Dynamic Wind force simulation:** the 5.9 rendering notes describe a GPU spring-mass path for foliage reacting to wind drag and local forces. The force path is gated by DynamicWind.Force.Enable; DynamicWind.Mode selects parametric mode (0) or force-based mode (1). It uses two GPU compute dispatches per frame when active; only instances promoted to dedicated force tracks pay the per-instance path cost. Start with a few representative skeletal foliage assets and measure before applying it to a whole forest. The release notes state the dynamic-wind subsystem/compute shaders are disabled on ES31 platforms.
+- **Lumen and MegaLights:** use the hardware requirements in Section 9. The fact that a GPU meets a feature-family requirement does not guarantee a target frame rate or bug-free driver behaviour.
+- **Legacy ray-traced shadow passes:** UE 5.9 marks legacy RT shadows as deprecated in favour of MegaLights; some legacy ray-tracing passes are gated off by default and are slated for removal. Inspect the upgrade notes and project usage before changing rendering CVars.
 
-Epic's current UE5 hardware page lists 32 GB system RAM and 8 GB or more graphics RAM as recommended. This PC has 16 GB system RAM and an Intel Arc B580 with 12 GB VRAM: VRAM meets that recommendation, but system RAM is below it. Expect editor + shader compilation + browser + Blender + game sessions to compete for memory. Start with small maps, moderate texture sizes, controlled foliage, and one editor instance; close memory-heavy applications during shader compilation and packaging. Do not assume the editor will be comfortable simply because the project launches.
+### Web platform (Experimental): resolve the documentation conflict carefully
 
-Epic's current Lumen requirements list Intel Arc A-Series graphics cards or newer, Windows with DirectX 12, and Shader Model 6. That makes the B580 generation eligible on paper, not a guarantee of flawless driver behaviour or target frame rate. Nanite/VSM have their own requirements: supported Windows/DirectX 12 with Shader Model 6.6 atomics, or Vulkan with VK_KHR_shader_atomic_int64, plus current drivers and SM6 project settings. Confirm the actual RHI, driver, and project settings before diagnosing feature failures.
+UE 5.9 browser builds use WebAssembly/WebGPU and the mobile renderer paths, not the full desktop deferred renderer. Epic's public launch announcement says the feature requires a source build and a C++ project, and the release-notes overview says only code-based projects are supported. However, the Platform SDK table in the same release notes says both code and content-only projects need emsdk and a Wasm-enabled engine. These official statements are inconsistent. Use the conservative launch requirement (source build + C++ project) for planning, and verify the exact installed build and project type before committing to web deployment.
 
-### Licensing note
+The UE 5.9 Platform SDK table lists Emscripten SDK 6.0.10, WASM_EMSDK_ROOT, Chromium 133 and iOS 27 browser minimums, wasm64 output, and a default MEMORY64=2 configuration that lowers memory to 32-bit with a 4 GB heap cap. Nanite, Virtual Shadow Maps, and hardware ray tracing are not supported on the web target. The packaged launcher requires Python 3. Do not assume browser support is equivalent to a desktop packaged build.
 
-Epic announced an Unreal Engine EULA update effective December 10, 2026 alongside 5.9. For commercial releases, source redistribution, modified engine forks, seat licensing, or royalties, read the current EULA and official explanation at the time of release. Do not turn a short skill summary into legal advice or rely on remembered thresholds.
+## 9. Hardware, toolchain, and rendering requirements for this PC
 
-### Official references checked
+Epic's current UE5 hardware page recommends Windows 11, **32 GB system RAM**, **8 GB or more graphics memory**, and a DirectX 12-compatible GPU with current drivers. This workstation has:
 
-- UE 5.9 announcement: https://www.unrealengine.com/news/unreal-engine-5-9-is-now-available
-- UE 5.9 release notes and upgrade notes: https://dev.epicgames.com/documentation/unreal-engine/unreal-engine-5-9-release-notes
-- UE5 hardware/software specifications: https://dev.epicgames.com/documentation/unreal-engine/hardware-and-software-specifications-for-unreal-engine
-- Nanite culling technical details: https://dev.epicgames.com/documentation/en-us/unreal-engine/nanite-technical-details
-- Nanite Foliage and Dynamic Wind: https://dev.epicgames.com/documentation/unreal-engine/nanite-foliage
-- UE 5.9 EULA changes: https://www.unrealengine.com/news/whats-changing-in-the-unreal-engine-eula-with-5-9
+- AMD Ryzen 5 7500F — 6 cores / 12 threads.
+- Intel Arc B580 — 12 GB VRAM.
+- 16 GB system RAM.
+- Windows 11 Pro.
 
-## 9. Update discipline
+Practical implications:
+- The B580's 12 GB VRAM is above Epic's 8 GB recommendation. The 16 GB system RAM is below Epic's 32 GB recommendation, so editor + shader compilation + Blender + browser + game runtime can compete for memory. Keep maps and texture budgets modest at first, close memory-heavy applications during shader compilation, and avoid running multiple editor instances.
+- Epic's hardware page says 12–16 CPU cores are a practical local-compile baseline without a distributed build solution. The 7500F has six physical cores; expect source builds and heavy local compilation to take longer than that baseline. This is not a claim that the CPU cannot run the editor or packaged games.
+- Epic lists Intel Arc A-Series or newer for Lumen Global Illumination, Lumen Reflections, and MegaLights on Windows with DirectX 12 and SM6 enabled. The B580 is in the newer Arc family, so it meets the published GPU-family requirement on paper. Still test the actual driver, RHI, shaders, and stability.
+- Nanite and Virtual Shadow Maps have separate requirements: Windows/DirectX 12 with Shader Model 6.6 atomics, or Vulkan with VK_KHR_shader_atomic_int64; SM6 and current graphics drivers are required. Check the active RHI and project settings rather than assuming the Lumen requirement automatically proves every Nanite/VSM requirement.
+- Temporal Super Resolution has a broader Shader Model 5 baseline, but Epic notes that the 8-UAV-per-shader limit can affect performance. Measure image quality and cost on this GPU.
 
-For every future Unreal task, research the relevant current Epic documentation, release/upgrade notes, and known issues before using version-sensitive APIs or workflows. Prefer Epic sources for engine behaviour; use community reports to discover possible bugs, then verify them independently. Update this skill when a verified finding changes the workflow, API guidance, compatibility, or known limitation. Add a dated note and source links for material changes, correct stale advice rather than stacking contradictions, and never claim continuous background learning between active work sessions.
+Toolchain for Windows development:
+- Epic's current hardware/software page recommends Visual Studio 2026 for general development and says Unreal also supports VS Code and Rider.
+- The UE 5.9 release notes list Visual Studio 2022 17.14 or newer as the minimum, MSVC 14.38 minimum / 14.50 recommended, and Windows SDK 10.0.22621.0 minimum / 10.0.26100.0 default. For a new source-build toolchain, check the installed compiler and SDK against the exact release notes. A Launcher-installed binary engine does not require building the entire engine from source merely to use the editor.
+
+Official references:
+- [Hardware and Software Specifications](https://dev.epicgames.com/documentation/unreal-engine/hardware-and-software-specifications-for-unreal-engine)
+- [Lumen Technical Details](https://dev.epicgames.com/documentation/en-us/unreal-engine/lumen-technical-details-in-unreal-engine)
+- [Nanite Technical Details](https://dev.epicgames.com/documentation/en-us/unreal-engine/nanite-technical-details-in-unreal-engine)
+- [UE 5.9 Release Notes — Platform SDK and Rendering](https://dev.epicgames.com/documentation/unreal-engine/unreal-engine-5-9-release-notes)
+- [Unreal Canvas setup and requirements](https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-canvas-in-unreal-engine)
+
+## 10. UE 5.9 known issues and watchlist
+
+This is a dated watchlist, not a complete bug inventory. Re-check Epic's issue tracker and release forum before diagnosing a similar problem; issue status can change.
+
+### Epic staff-posted release issues — December 10, 2026
+
+- **UE-419831 — Web UI missing on iPhone with iOS 26.0.1:** 3D renders and input works, but UI elements such as menus, text and virtual joysticks do not render. Epic's release thread says iOS 26.3, 26.5 and 27 were confirmed working, versions between 26.0.1 and 26.3 were untested, and Android was unaffected. Workaround: update iOS or set the ue-min-apple-version metadata in index.html to 26.3 so older devices receive the compatibility card. Epic says a fix is planned for 5.9.1.
+- **Older Epic Games Launcher installs:** with launcher versions before 0.132.0, updating/installing UE 5.8 or 5.9 could install only Core Components. Epic says new 5.9.0 installs receive normal defaults. For an affected existing install, use the Launcher's three-dot menu > Manage modules and plugins, then enable Engine Source and Templates & Feature Packs.
+
+### Public Epic issue-tracker entries — check only when using the affected subsystem
+
+- **UE-419727 — Blueprint native UPROPERTY Getter reads:** the issue tracker marks this unresolved for UE 5.9. Blueprint paths involving implicit float/double casts or native by-reference parameters may read the raw backing field rather than the getter result. Its listed workaround is to expose a BlueprintPure UFUNCTION getter and have Blueprint call the function. Be careful with mutable UPARAM(ref) paths; the issue describes unresolved semantics there. [Issue UE-419727](https://issues.unrealengine.com/issue/UE-419727)
+- **UE-420470 — FastGeo cooked-build crash:** unresolved entry affecting 5.8, 5.9, and 6.0. A World Partition/FastGeo cooked build can crash if a hard material reference fails to load (for example, an editor-only plugin material remains in an override slot). Validate cooked material references and avoid editor-only assets in runtime content. [Issue UE-420470](https://issues.unrealengine.com/issue/UE-420470)
+- **UE-402176 — Iris token-store crash:** unresolved entry affecting 5.9. Reading token data after its data store has been unregistered can dereference a null pointer. Relevant only when implementing/debugging Iris networking. [Issue UE-402176](https://issues.unrealengine.com/issue/UE-402176)
+
+The UE 5.9 release forum also contains a user report about the Niagara FX System Toggle Track / AutoActivate=false in Sequencer. Treat it as a report to reproduce, not a confirmed general defect, unless a matching issue or local repro is found.
+
+Official sources:
+- [UE 5.9 release announcement and staff-posted known issues — December 10, 2026](https://forums.unrealengine.com/t/unreal-engine-5-9-released/2880274)
+- [Epic Unreal Engine Issues and Bug Tracker](https://issues.unrealengine.com/)
+
+## 11. UE 5.9 upgrade and API notes
+
+Before migrating an existing project, scan the full versioned release notes for the exact plugins and modules it uses. Notable documented changes include:
+
+- MCP clients that opt into progress tokens and accept text/event-stream now receive Server-Sent Events for tools/call.
+- To restore previous reference-pose vertex snapping behaviour, set Editor.VertexSnapping.UseSkinnedPositions to 0.
+- Core file-system cache paths migrated toward Unreal Zen Storage Server or Unreal Cloud DDC; file-system cache redirection was removed. Review custom DDC/cache configuration rather than deleting cache folders blindly.
+- For Pak cache graphs, Epic recommends a ReadPak node before read/write caches so the read-only Pak cache is queried first.
+- FActiveGameplayEffectsContainer::HasReceivedEffectWithPredictedKey is deprecated; use HasReceivedEffectOfClassWithPredictedKey, which also matches the GameplayEffect class.
+- The Process EXR panel and ImgMedia.ProcessEXR.ProgressTimeoutSeconds setting were removed. Use Transcode to EXR from the media source context menu or the TMV Transcoder.
+- Legacy ray-traced shadow support is deprecated in favour of MegaLights. Some older RT passes are off by default and slated for removal; inspect actual project use before adopting compatibility CVars.
+
+Do not apply these changes mechanically to unrelated projects. Use them only when upgrading or touching the affected API/system.
+
+## 12. Licensing changes effective December 10, 2026
+
+The UE 5.9 EULA took effect on **December 10, 2026**. Epic's announcement says:
+- Unreal Engine source code, including modified forks, can now be distributed publicly if the EULA is included, recipients are clearly told the code is under that EULA, outside restrictions are not added, and modified forks are clearly labelled as independently maintained Unreal Engine forks.
+- Seat threshold is less than **US$10 million gross revenue over the previous 12 months** for the company and corporate group; advances and funds raised count under Epic's explanation.
+- Users working solely on rendered video and image files (Linear Products) do not need seats at any company size. Interactive/live uses can still require seats above the threshold.
+- Seats are per human user; agents working for a seated user do not need separate seats, while the human user remains responsible for their agents.
+- Standard royalties are unchanged: 5% after the product's first US$1 million in lifetime gross revenue, or 3.5% for eligible Launch Everywhere with Epic releases.
+
+This is a short research summary, not legal advice. For commercial use, distribution of engine source, modified forks, hosted platforms, seats, or royalties, read the complete EULA and any custom agreement applicable to the project.
+
+Official reference:
+- [What’s changing in the Unreal Engine EULA with 5.9 — effective December 10, 2026](https://www.unrealengine.com/news/whats-changing-in-the-unreal-engine-eula-with-5-9)
+
+## 13. Update discipline
+
+For every future Unreal task, research the relevant current Epic documentation, release/upgrade notes, known issues, and API references before using version-sensitive workflows. Prefer Epic sources for engine behaviour; use community reports only as leads and corroborate them before adding them as facts. Compare the date a source was published with the date a change took effect. Correct stale guidance instead of stacking contradictions, add dated notes and source links for material changes, and never claim continuous background learning between active work sessions.
