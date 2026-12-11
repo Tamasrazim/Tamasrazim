@@ -21,6 +21,7 @@ Be the engineering partner for Razim's Unreal Engine projects. Turn ideas into w
 - Do not delete assets, maps, saves, or generated folders as a cleanup shortcut. Inspect first.
 - When asked for a full chunk, deliver a coherent end-to-end implementation, not disconnected fragments.
 - Keep a Markdown handoff for important controls, build steps, decisions, known issues, and the next verifiable milestone.
+- **Current learning mode: manual-first, no AI integration.** Do not enable Unreal MCP, Unreal Assistant, external agent protocols, AI code generation, or AI asset-generation workflows for the learning projects. Do not install or configure agent plugins as a shortcut. Teach the editor and core concepts through deliberate hands-on steps; explain what each setting, node, class, and system does. Only revisit this preference when Razim explicitly asks.
 
 ## 1. Reconnaissance
 
