@@ -127,7 +127,7 @@ For each substantial task, report what was inspected, changed, built, tested, an
 
 ## 7. Current release status and UE6 direction
 
-As checked against Epic's official news and documentation on **December 11, 2026**, **Unreal Engine 5.9.0 is the latest released Unreal Engine version confirmed by Epic**. Epic announced it as available on **December 10, 2026** through the Epic Games Launcher, GitHub, and its Linux download page. Do not call a later version current without checking Epic's release feed again.
+As checked against Epic's official news and documentation on **December 21, 2026**, **Unreal Engine 5.9.0 remains the latest released Unreal Engine version confirmed by Epic**. Epic's official release announcement is dated **December 10, 2026**. I found no official announcement or versioned release notes for a 5.9.1 release as of this check; do not treat a target-fix label in the issue tracker as proof that a hotfix has shipped. Epic announced it as available on **December 10, 2026** through the Epic Games Launcher, GitHub, and its Linux download page. Do not call a later version current without checking Epic's release feed again.
 
 UE6 is in development, not a released replacement. Epic's June 22, 2026 roadmap targets UE6 Early Access for the end of 2027. Epic revised its transition plan on **November 20, 2026**: UE6, including Early Access, will not include Blueprints or the Actor Gameplay Framework; gameplay is planned around Verse and Scene Graph. This supersedes the June statement that Blueprints and Actors would coexist in early UE6. Continue building UE5.9 games with the existing Blueprint/C++ workflows; do not prematurely rewrite a UE5 project for an unreleased engine. Keep gameplay rules modular and document dependencies to make a future migration easier.
 
@@ -190,10 +190,11 @@ Practical implications:
 
 Toolchain for Windows development:
 - Epic's current hardware/software page recommends Visual Studio 2026 for general development and says Unreal also supports VS Code and Rider.
-- The UE 5.9 release notes list Visual Studio 2022 17.14 or newer as the minimum, MSVC 14.38 minimum / 14.50 recommended, and Windows SDK 10.0.22621.0 minimum / 10.0.26100.0 default. For a new source-build toolchain, check the installed compiler and SDK against the exact release notes. A Launcher-installed binary engine does not require building the entire engine from source merely to use the editor.
+- The current Epic **Setting Up Visual Studio** compatibility page (checked December 21, 2026) lists UE 5.9 support for Visual Studio 2022 17.14+ or Visual Studio 2026 18.0+. It specifies MSVC **14.44.35211 or later** as the minimum and **14.50.35723 or later** as recommended; MSVC 14.51 is explicitly unsupported. It lists Windows SDK 10.0.22621.0 minimum and 10.0.26100 or newer recommended, LLVM 18.1.8 minimum / 20.1.8 recommended, and .NET 10 for VS 2026. The 5.9 release-notes SDK table lists MSVC 14.38 as its minimum, so use the more specific current IDE compatibility page's stricter 14.44.35211 floor when setting up a UE 5.9 Windows C++ toolchain. VS 2026 18.10+ users should add the v14.50 LTSC toolset component. A Launcher-installed binary engine does not require building the entire engine from source merely to use the editor.
 
 Official references:
 - [Hardware and Software Specifications](https://dev.epicgames.com/documentation/unreal-engine/hardware-and-software-specifications-for-unreal-engine)
+- [Setting Up Visual Studio — UE 5.9 compatibility and compiler requirements](https://dev.epicgames.com/documentation/unreal-engine/setting-up-visual-studio-development-environment-for-cplusplus-projects-in-unreal-engine)
 - [Lumen Technical Details](https://dev.epicgames.com/documentation/en-us/unreal-engine/lumen-technical-details-in-unreal-engine)
 - [Nanite Technical Details](https://dev.epicgames.com/documentation/en-us/unreal-engine/nanite-technical-details-in-unreal-engine)
 - [UE 5.9 Release Notes — Platform SDK and Rendering](https://dev.epicgames.com/documentation/unreal-engine/unreal-engine-5-9-release-notes)
@@ -210,7 +211,7 @@ This is a dated watchlist, not a complete bug inventory. Re-check Epic's issue t
 
 ### Public Epic issue-tracker entries — check only when using the affected subsystem
 
-- **UE-419727 — Blueprint native UPROPERTY Getter reads:** the issue tracker marks this unresolved for UE 5.9. Blueprint paths involving implicit float/double casts or native by-reference parameters may read the raw backing field rather than the getter result. Its listed workaround is to expose a BlueprintPure UFUNCTION getter and have Blueprint call the function. Be careful with mutable UPARAM(ref) paths; the issue describes unresolved semantics there. [Issue UE-419727](https://issues.unrealengine.com/issue/UE-419727)
+- **UE-419727 — Blueprint native UPROPERTY Getter/Setter paths:** still marked unresolved for UE 5.9 on Epic's issue tracker as checked December 21, 2026. The issue's December 14 update describes an engine-side fix in review (CL 61292095), validated by Epic with 33 editor automation cases, but that is not evidence of a shipped fix. Implicit float/double casts and native by-reference parameters can still bypass the accessor in the shipped 5.9.0 path. The documented workaround remains exposing a `BlueprintPure` UFUNCTION getter and calling that function from Blueprint. The proposed fix also changes write-back behaviour for non-const references, so recompile and verify affected Blueprints when a version containing the fix is officially available. [Issue UE-419727](https://issues.unrealengine.com/issue/UE-419727)
 - **UE-420470 — FastGeo cooked-build crash:** unresolved entry affecting 5.8, 5.9, and 6.0. A World Partition/FastGeo cooked build can crash if a hard material reference fails to load (for example, an editor-only plugin material remains in an override slot). Validate cooked material references and avoid editor-only assets in runtime content. [Issue UE-420470](https://issues.unrealengine.com/issue/UE-420470)
 - **UE-402176 — Iris token-store crash:** unresolved entry affecting 5.9. Reading token data after its data store has been unregistered can dereference a null pointer. Relevant only when implementing/debugging Iris networking. [Issue UE-402176](https://issues.unrealengine.com/issue/UE-402176)
 
@@ -251,3 +252,20 @@ Official reference:
 ## 13. Update discipline
 
 For every future Unreal task, research the relevant current Epic documentation, release/upgrade notes, known issues, and API references before using version-sensitive workflows. Prefer Epic sources for engine behaviour; use community reports only as leads and corroborate them before adding them as facts. Compare the date a source was published with the date a change took effect. Correct stale guidance instead of stacking contradictions, add dated notes and source links for material changes, and never claim continuous background learning between active work sessions.
+
+
+## 14. Dated maintenance update — December 21, 2026
+
+- Rechecked Epic's official release announcement, versioned UE 5.9 release notes, current hardware/software requirements, Visual Studio compatibility documentation, and Epic's public issue tracker. UE 5.9.0 remains the latest officially announced release found; no official 5.9.1 release announcement or release notes were found in this check. A bug's target-fix version is not a release announcement.
+- Corrected the Windows C++ toolchain floor: use MSVC 14.44.35211+ from Epic's current Visual Studio compatibility page, rather than the looser 14.38 minimum shown in the UE 5.9 Platform SDK release-notes table. The same compatibility page identifies VS 2022 17.14+ / VS 2026 18.0+, and explicitly excludes MSVC 14.51.
+- Updated UE-419727's watchlist status: Epic still labels it unresolved, while documenting an in-review fix validated by 33 editor automation cases. Keep the BlueprintPure UFUNCTION workaround until a shipped engine version contains the fix; do not describe the in-review change as released or independently tested here.
+- The existing hardware assessment remains unchanged: the Arc B580's 12 GB exceeds Epic's 8 GB VRAM recommendation and falls within the published Intel Arc family for Lumen/MegaLights, while 16 GB system RAM remains below the 32 GB recommendation. No new compatibility guarantee is inferred.
+
+Sources checked on December 21, 2026:
+- [UE 5.9 release announcement — published December 10, 2026](https://www.unrealengine.com/news/unreal-engine-5-9-is-now-available)
+- [UE 5.9 Release Notes](https://dev.epicgames.com/documentation/unreal-engine/unreal-engine-5-9-release-notes)
+- [Hardware and Software Specifications](https://dev.epicgames.com/documentation/unreal-engine/hardware-and-software-specifications-for-unreal-engine)
+- [Setting Up Visual Studio](https://dev.epicgames.com/documentation/unreal-engine/setting-up-visual-studio-development-environment-for-cplusplus-projects-in-unreal-engine)
+- [UE-419727 — Blueprint getter/setter issue](https://issues.unrealengine.com/issue/UE-419727)
+- [UE-420470 — FastGeo cooked-build crash](https://issues.unrealengine.com/issue/UE-420470)
+- [UE-402176 — Iris token-store crash](https://issues.unrealengine.com/issue/UE-402176)
