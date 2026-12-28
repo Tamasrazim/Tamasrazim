@@ -190,7 +190,7 @@ Practical implications:
 
 Toolchain for Windows development:
 - Epic's current hardware/software page recommends Visual Studio 2026 for general development and says Unreal also supports VS Code and Rider.
-- The current Epic **Setting Up Visual Studio** compatibility page (checked December 21, 2026) lists UE 5.9 support for Visual Studio 2022 17.14+ or Visual Studio 2026 18.0+. It specifies MSVC **14.44.35211 or later** as the minimum and **14.50.35723 or later** as recommended; MSVC 14.51 is explicitly unsupported. It lists Windows SDK 10.0.22621.0 minimum and 10.0.26100 or newer recommended, LLVM 18.1.8 minimum / 20.1.8 recommended, and .NET 10 for VS 2026. The 5.9 release-notes SDK table lists MSVC 14.38 as its minimum, so use the more specific current IDE compatibility page's stricter 14.44.35211 floor when setting up a UE 5.9 Windows C++ toolchain. VS 2026 18.10+ users should add the v14.50 LTSC toolset component. A Launcher-installed binary engine does not require building the entire engine from source merely to use the editor.
+- Epic's current hardware/software page recommends Visual Studio 2026 for general Windows development; use Visual Studio 2022 for Nintendo development and AGDE versions below 26.1.102. The UE 5.9 compatibility page lists VS 2022 17.14+ or VS 2026 18.0+. It specifies MSVC **14.44.35211 or later** minimum and **14.50.35723 or later** recommended; MSVC 14.51 is explicitly unsupported. VS 2026 18.10+ users must add the v14.50 LTSC toolset component (`Microsoft.VisualStudio.Component.VC.14.50.18.0.x86.x64`). Windows SDK 10.0.22621.0 is minimum and 10.0.26100+ recommended; LLVM 18.1.8 minimum / 20.1.8 recommended; .NET 10 is required for VS 2026. The UE 5.9 release-notes Platform SDK table lists MSVC 14.38 as its minimum, but the current IDE compatibility page gives the stricter 14.44.35211 floor; use that stricter floor for a new UE 5.9 Windows C++ setup. The current setup workflow also calls for Desktop development with C++, Game development with C++, .NET desktop development, C++ profiling tools, AddressSanitizer, and a Windows 10/11 SDK. A Launcher-installed binary engine does not require building the entire engine from source merely to use the editor.
 
 Official references:
 - [Hardware and Software Specifications](https://dev.epicgames.com/documentation/unreal-engine/hardware-and-software-specifications-for-unreal-engine)
@@ -267,5 +267,27 @@ Sources checked on December 21, 2026:
 - [Hardware and Software Specifications](https://dev.epicgames.com/documentation/unreal-engine/hardware-and-software-specifications-for-unreal-engine)
 - [Setting Up Visual Studio](https://dev.epicgames.com/documentation/unreal-engine/setting-up-visual-studio-development-environment-for-cplusplus-projects-in-unreal-engine)
 - [UE-419727 — Blueprint getter/setter issue](https://issues.unrealengine.com/issue/UE-419727)
+- [UE-420470 — FastGeo cooked-build crash](https://issues.unrealengine.com/issue/UE-420470)
+- [UE-402176 — Iris token-store crash](https://issues.unrealengine.com/issue/UE-402176)
+
+
+## 15. Dated maintenance update — December 28, 2026
+
+- Rechecked Epic's release announcement/news feed, UE 5.9 versioned release and upgrade notes, the 5.9 C++ API reference, current hardware/software and rendering requirements, Visual Studio compatibility/setup workflow, packaging workflow, and the public issue tracker. UE 5.9.0 remains the latest official released version I could verify on this date. Epic's 5.9 announcement is dated **December 10, 2026**; no official 5.9.1 or 5.10 release announcement or versioned release notes were found in this check. UE6 remains unreleased; its Early Access target remains end of 2027 in Epic's roadmap.
+- Updated the toolchain workflow to reflect the current hardware/software page: Visual Studio 2026 is now the general recommendation; VS 2022 remains specified for Nintendo development and AGDE below 26.1.102. The UE 5.9 compatibility table still supports VS 2022 17.14+ and VS 2026 18.0+, with the explicit extra v14.50 LTSC component requirement for VS 2026 18.10+. Preserved the stricter MSVC 14.44.35211 minimum from the compatibility page over the 14.38 minimum printed in the 5.9 release-notes SDK table. Added Epic's documented workload/component setup steps so a fresh C++ environment can be configured from the official workflow rather than guessed.
+- Added the version-matched UE 5.9 C++ API reference as the source of truth for symbols/modules/plugins, and linked the official Blueprint-vs-C++ and packaging workflows. The API reference is generated from engine source; use it alongside the actual project's headers and exact engine build, not as proof that a symbol exists in a different version.
+- Known-issue status recheck: UE-419727 remains marked **Unresolved**, affects 5.9, and the tracker still describes CL 61292095 as a fix in review, with 33 editor automation cases passing in Epic's validation. That is Epic-reported validation of a proposed change, not a shipped fix or a local test. The BlueprintPure UFUNCTION workaround remains appropriate. UE-420470 remains **Unresolved** and affects 5.8/5.9/6.0; UE-402176 remains **Unresolved** and affects 5.9. Their issue details and affected subsystem cautions remain applicable. No new confirmed community-only defect was promoted into the watchlist.
+- Hardware/rendering assessment remains materially unchanged. Epic's current page still recommends 32 GB system RAM and 8 GB+ graphics memory; the PC has 16 GB RAM and 12 GB VRAM. Epic still lists Intel Arc A-Series or newer for Lumen GI/reflections and MegaLights with DX12 + SM6; Nanite/VSM have their separate SM6.6 atomics or Vulkan extension requirements. This is published eligibility, not verified driver stability or measured performance on the B580.
+- No local engine, editor, build, rendering, or packaged-game tests were run in this maintenance task. No compatibility or performance result is claimed.
+
+Official sources checked December 28, 2026:
+- [UE 5.9 is now available — published December 10, 2026](https://www.unrealengine.com/news/unreal-engine-5-9-is-now-available)
+- [UE 5.9 Release Notes and Upgrade Notes](https://dev.epicgames.com/documentation/unreal-engine/unreal-engine-5-9-release-notes)
+- [UE 5.9 C++ API Reference](https://dev.epicgames.com/documentation/unreal-engine/API?application_version=5.9)
+- [Hardware and Software Specifications](https://dev.epicgames.com/documentation/unreal-engine/hardware-and-software-specifications-for-unreal-engine)
+- [Setting Up Visual Studio — version compatibility and setup components](https://dev.epicgames.com/documentation/unreal-engine/setting-up-visual-studio-development-environment-for-cplusplus-projects-in-unreal-engine)
+- [Coding in Unreal Engine: Blueprint vs. C++](https://dev.epicgames.com/documentation/unreal-engine/coding-in-unreal-engine-blueprint-vs-cplusplus)
+- [Packaging Your Project](https://dev.epicgames.com/documentation/unreal-engine/packaging-your-project?application_version=5.9)
+- [UE-419727 — Blueprint native getter/setter issue](https://issues.unrealengine.com/issue/UE-419727)
 - [UE-420470 — FastGeo cooked-build crash](https://issues.unrealengine.com/issue/UE-420470)
 - [UE-402176 — Iris token-store crash](https://issues.unrealengine.com/issue/UE-402176)
